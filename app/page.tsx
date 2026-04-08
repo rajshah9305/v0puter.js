@@ -4,19 +4,27 @@ import { useEffect, useState, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
-import { Loader2, Send, AlertCircle, ExternalLink } from "lucide-react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Loader2, Send, AlertCircle, ExternalLink, Sparkles, MessageCircle, Settings } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import Link from "next/link"
 
+/**
+ * Design Philosophy: Modern Minimalist with Gradient Accents
+ * - Asymmetric two-column layout (chat left 70%, controls right 30%)
+ * - Indigo (#4f46e5) + Cyan (#06b6d4) color scheme
+ * - Glassmorphism effects with frosted glass cards
+ * - Smooth animations and micro-interactions
+ */
+
 // Define available models based on Puter.js documentation
 const AI_MODELS = [
-  { id: "gpt-4o", name: "GPT-4o" },
-  { id: "claude-3-7-sonnet", name: "Claude 3.7 Sonnet" },
-  { id: "llama-3-70b", name: "Llama 3 70B" },
-  { id: "mistral-large", name: "Mistral Large" },
-  { id: "gemini-pro", name: "Gemini Pro" },
+  { id: "gpt-4o", name: "GPT-4o", description: "Most capable model" },
+  { id: "claude-3-7-sonnet", name: "Claude 3.7 Sonnet", description: "Balanced performance" },
+  { id: "llama-3-70b", name: "Llama 3 70B", description: "Open source powerhouse" },
+  { id: "mistral-large", name: "Mistral Large", description: "Fast and efficient" },
+  { id: "gemini-pro", name: "Gemini Pro", description: "Google's latest" },
 ]
 
 interface Message {
@@ -62,7 +70,7 @@ export default function Home() {
         setMessages([
           {
             role: "system",
-            content: "Welcome! Select an AI model and start chatting. The models are powered by Puter.js.",
+            content: "Welcome to v0puter! Select an AI model and start chatting. Powered by Puter.js.",
           },
         ])
       } else {
@@ -106,7 +114,7 @@ export default function Home() {
         if (parsed && Array.isArray(parsed)) {
           // Handle array of message objects
           return parsed
-            .map((item) => {
+            .map((item: any) => {
               if (item && typeof item === "object" && "text" in item) {
                 return item.text
               }
@@ -136,7 +144,7 @@ export default function Home() {
       // Handle array responses (like in the screenshot)
       if (Array.isArray(response)) {
         return response
-          .map((item) => {
+          .map((item: any) => {
             if (item && typeof item === "object" && "text" in item) {
               return item.text
             }
@@ -167,7 +175,7 @@ export default function Home() {
         // Handle array of content objects
         if (Array.isArray(response.message.content)) {
           return response.message.content
-            .map((item) => {
+            .map((item: any) => {
               if (item && typeof item === "object" && "text" in item) {
                 return item.text
               }
@@ -299,141 +307,255 @@ export default function Home() {
     }
   }
 
+  const currentModel = AI_MODELS.find((m) => m.id === selectedModel)
+
   return (
-    <main className="flex min-h-screen flex-col items-center p-4 md:p-24">
-      <div className="w-full max-w-3xl flex flex-col gap-6">
-        <div className="flex flex-col md:flex-row justify-between items-center">
-          <h1 className="text-3xl font-bold">AI Model Selector</h1>
-          <div className="flex items-center gap-2 mt-2 md:mt-0">
-            <Link
-              href="https://docs.puter.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm flex items-center gap-1 hover:underline"
-            >
-              Puter.js Docs <ExternalLink className="h-3 w-3" />
-            </Link>
-            <Button variant="outline" size="sm" onClick={() => setDebugMode(!debugMode)} className="text-xs">
-              {debugMode ? "Disable Debug" : "Enable Debug"}
-            </Button>
+    <main className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+      {/* Header */}
+      <header className="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-b border-slate-200/50 dark:border-slate-800/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg">
+                <Sparkles className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-cyan-500 bg-clip-text text-transparent">
+                  v0puter
+                </h1>
+                <p className="text-xs text-slate-500 dark:text-slate-400">AI Chat Interface</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Link
+                href="https://docs.puter.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex"
+              >
+                <Button variant="ghost" size="sm" className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400">
+                  <ExternalLink className="h-3 w-3 mr-1" />
+                  Docs
+                </Button>
+              </Link>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setDebugMode(!debugMode)}
+                className="text-slate-600 dark:text-slate-300"
+              >
+                <Settings className="w-4 h-4" />
+              </Button>
+            </div>
           </div>
         </div>
+      </header>
 
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {errorMessage && (
-          <Alert variant="destructive">
+          <Alert variant="destructive" className="mb-6">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>{errorMessage}</AlertDescription>
           </Alert>
         )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <span>Select AI Model</span>
-              {scriptStatus === "loading" && (
-                <div className="text-sm text-muted-foreground flex items-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Loading Puter.js...
-                </div>
-              )}
-              {scriptStatus === "error" && (
-                <div className="text-sm text-destructive flex items-center gap-2">
-                  <AlertCircle className="h-4 w-4" />
-                  Failed to load Puter.js
-                </div>
-              )}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Select value={selectedModel} onValueChange={setSelectedModel}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select a model" />
-              </SelectTrigger>
-              <SelectContent>
-                {AI_MODELS.map((model) => (
-                  <SelectItem key={model.id} value={model.id}>
-                    {model.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            {debugMode && (
-              <div className="mt-4 p-2 bg-muted rounded-md text-xs font-mono overflow-auto max-h-32">
-                <p>Script Status: {scriptStatus}</p>
-                <p>Selected Model: {selectedModel}</p>
-                <p>Puter.js Available: {puterRef.current ? "Yes" : "No"}</p>
-                {puterRef.current?.ai && (
-                  <p>
-                    AI Methods:{" "}
-                    {Object.keys(puterRef.current.ai)
-                      .filter((key) => typeof puterRef.current.ai[key] === "function")
-                      .join(", ")}
-                  </p>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="flex-1">
-          <CardHeader>
-            <CardTitle>Chat</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <div className="flex flex-col gap-4 h-[400px] overflow-y-auto p-2 border rounded-md">
-              {messages.length === 0 ? (
-                <div className="flex items-center justify-center h-full text-muted-foreground">
-                  Select a model and start chatting
-                </div>
-              ) : (
-                messages.map((message, index) => (
-                  <div
-                    key={index}
-                    className={cn(
-                      "p-3 rounded-lg max-w-[80%]",
-                      message.role === "user"
-                        ? "bg-primary text-primary-foreground self-end"
-                        : message.role === "system"
-                          ? "bg-secondary self-start"
-                          : "bg-muted self-start",
-                    )}
-                  >
-                    {message.content}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Chat Section - Left Column (70%) */}
+          <div className="lg:col-span-2 flex flex-col">
+            <Card className="flex-1 flex flex-col backdrop-blur-sm bg-white/90 dark:bg-slate-900/90 border-slate-200/50 dark:border-slate-800/50 shadow-xl">
+              <CardHeader className="border-b border-slate-200/50 dark:border-slate-800/50 pb-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <MessageCircle className="w-5 h-5 text-indigo-600 dark:text-cyan-400" />
+                    <CardTitle>Chat</CardTitle>
                   </div>
-                ))
-              )}
-              <div ref={messagesEndRef} />
-            </div>
+                  {scriptStatus === "loading" && (
+                    <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                      Loading Puter.js...
+                    </div>
+                  )}
+                  {scriptStatus === "error" && (
+                    <div className="text-xs text-red-500 flex items-center gap-2">
+                      <AlertCircle className="h-3 w-3" />
+                      Using mock mode
+                    </div>
+                  )}
+                  {scriptStatus === "loaded" && (
+                    <div className="text-xs text-green-500 flex items-center gap-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                      Connected
+                    </div>
+                  )}
+                </div>
+              </CardHeader>
 
-            <div className="flex gap-2">
-              <Textarea
-                placeholder="Type your message here..."
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault()
-                    handleSubmit()
-                  }
-                }}
-                className="flex-1"
-                disabled={isLoading}
-              />
-              <Button onClick={handleSubmit} disabled={isLoading || !prompt.trim()} className="self-end">
-                {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              </Button>
-            </div>
-          </CardContent>
-          <CardFooter className="text-xs text-muted-foreground">
-            {scriptStatus === "loaded"
-              ? "Puter.js loaded successfully"
-              : scriptStatus === "loading"
-                ? "Loading Puter.js..."
-                : "Failed to load Puter.js. Using mock responses."}
-          </CardFooter>
-        </Card>
+              <CardContent className="flex-1 flex flex-col gap-4 p-6">
+                {/* Messages Container */}
+                <div className="flex-1 overflow-y-auto space-y-4 pr-2">
+                  {messages.length === 0 ? (
+                    <div className="flex items-center justify-center h-full">
+                      <div className="text-center">
+                        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-100 to-cyan-100 dark:from-indigo-900/30 dark:to-cyan-900/30 flex items-center justify-center mx-auto mb-4">
+                          <MessageCircle className="w-8 h-8 text-indigo-600 dark:text-cyan-400" />
+                        </div>
+                        <p className="text-slate-500 dark:text-slate-400 font-medium">Select a model and start chatting</p>
+                        <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Your conversation will appear here</p>
+                      </div>
+                    </div>
+                  ) : (
+                    messages.map((message, index) => (
+                      <div
+                        key={index}
+                        className={cn(
+                          "flex",
+                          message.role === "user" ? "justify-end" : "justify-start"
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            "max-w-xs lg:max-w-md px-4 py-3 rounded-lg",
+                            message.role === "user"
+                              ? "bg-gradient-to-r from-indigo-600 to-indigo-700 text-white rounded-br-none shadow-lg"
+                              : message.role === "system"
+                                ? "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-bl-none"
+                                : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-bl-none"
+                          )}
+                        >
+                          <p className="text-sm leading-relaxed">{message.content}</p>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                  <div ref={messagesEndRef} />
+                </div>
+
+                {/* Input Area */}
+                <div className="flex gap-2 pt-4 border-t border-slate-200/50 dark:border-slate-800/50">
+                  <Textarea
+                    placeholder="Type your message here... (Shift+Enter for new line)"
+                    value={prompt}
+                    onChange={(e) => setPrompt(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault()
+                        handleSubmit()
+                      }
+                    }}
+                    className="flex-1 resize-none bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:border-indigo-500 dark:focus:border-cyan-400 focus:ring-indigo-500/20 dark:focus:ring-cyan-400/20"
+                    disabled={isLoading}
+                    rows={3}
+                  />
+                  <Button
+                    onClick={handleSubmit}
+                    disabled={isLoading || !prompt.trim()}
+                    className="self-end bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-lg hover:shadow-xl transition-all"
+                  >
+                    {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Control Panel - Right Column (30%) */}
+          <div className="flex flex-col gap-6">
+            {/* Model Selector Card */}
+            <Card className="backdrop-blur-sm bg-white/90 dark:bg-slate-900/90 border-slate-200/50 dark:border-slate-800/50 shadow-xl">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg">AI Model</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Select value={selectedModel} onValueChange={setSelectedModel}>
+                  <SelectTrigger className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:border-indigo-500 dark:focus:border-cyan-400 focus:ring-indigo-500/20 dark:focus:ring-cyan-400/20">
+                    <SelectValue placeholder="Select a model" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {AI_MODELS.map((model) => (
+                      <SelectItem key={model.id} value={model.id}>
+                        <div className="flex flex-col">
+                          <span className="font-medium">{model.name}</span>
+                          <span className="text-xs text-slate-500">{model.description}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                {currentModel && (
+                  <div className="p-3 rounded-lg bg-gradient-to-br from-indigo-50 to-cyan-50 dark:from-indigo-900/20 dark:to-cyan-900/20 border border-indigo-200 dark:border-indigo-800/50">
+                    <p className="text-xs font-medium text-indigo-900 dark:text-indigo-200">{currentModel.name}</p>
+                    <p className="text-xs text-indigo-700 dark:text-indigo-300 mt-1">{currentModel.description}</p>
+                  </div>
+                )}
+
+                {debugMode && (
+                  <div className="mt-4 p-2 bg-slate-100 dark:bg-slate-800 rounded-md text-xs font-mono overflow-auto max-h-32 space-y-1">
+                    <p>
+                      <span className="text-slate-500">Status:</span> {scriptStatus}
+                    </p>
+                    <p>
+                      <span className="text-slate-500">Model:</span> {selectedModel}
+                    </p>
+                    <p>
+                      <span className="text-slate-500">Puter:</span> {puterRef.current ? "✓" : "✗"}
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Info Card */}
+            <Card className="backdrop-blur-sm bg-white/90 dark:bg-slate-900/90 border-slate-200/50 dark:border-slate-800/50 shadow-xl">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg">About</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div>
+                  <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Powered by</p>
+                  <p className="text-sm text-slate-700 dark:text-slate-200">Puter.js API</p>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Status</p>
+                  <div className="flex items-center gap-2">
+                    {scriptStatus === "loaded" ? (
+                      <>
+                        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                        <span className="text-sm text-green-600 dark:text-green-400">Connected</span>
+                      </>
+                    ) : scriptStatus === "loading" ? (
+                      <>
+                        <Loader2 className="w-3 h-3 animate-spin text-blue-500" />
+                        <span className="text-sm text-blue-600 dark:text-blue-400">Loading...</span>
+                      </>
+                    ) : (
+                      <>
+                        <div className="w-2 h-2 bg-red-500 rounded-full" />
+                        <span className="text-sm text-red-600 dark:text-red-400">Offline</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
+
+      <style>{`
+        @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap");
+        
+        body {
+          font-family: "Inter", sans-serif;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+          font-family: "Poppins", sans-serif;
+          font-weight: 600;
+        }
+      `}</style>
     </main>
   )
 }
